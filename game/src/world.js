@@ -67,16 +67,18 @@ function freeSpot(region, rng, avoid, minX = 3, maxX = WIDTH - 4) {
   return { x: 4, y: 4 };
 }
 
+// Dense enough that every region reads as a place, not a dotted void. The
+// corridor is re-carved after scatter, so density can never seal the pass.
 const THEME_SCATTER = {
-  trail: [['T', 26], ['#', 8]],
-  pines: [['T', 44], ['~', 60], ['#', 8]],
-  ice: [['*', 120], ['T', 14], ['#', 10]],
-  scree: [['#', 30], ['T', 10], ['~', 18]],
-  wind: [['T', 18], ['#', 22], ['*', 26]],
-  dark: [['T', 74], ['~', 26], ['#', 10]],
-  chasm: [['#', 20], ['T', 12], ['~', 14]],
-  high: [['#', 34], ['*', 30], ['~', 20]],
-  summit: [['#', 26], ['*', 22], ['T', 8]],
+  trail: [['T', 42], ['#', 12], ['~', 14]],
+  pines: [['T', 64], ['~', 72], ['#', 12]],
+  ice: [['*', 150], ['T', 20], ['#', 14]],
+  scree: [['#', 42], ['T', 16], ['~', 26]],
+  wind: [['T', 30], ['#', 30], ['*', 36]],
+  dark: [['T', 92], ['~', 34], ['#', 14]],
+  chasm: [['#', 28], ['T', 20], ['~', 20]],
+  high: [['#', 46], ['*', 42], ['~', 28]],
+  summit: [['#', 36], ['*', 34], ['T', 14]],
 };
 
 const THEME_FOES = {

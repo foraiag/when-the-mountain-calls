@@ -8,82 +8,116 @@
   * { box-sizing: border-box; }
   html, body { margin: 0; min-height: 100%; background: #0b1220; color: #e8eef7;
     font-family: "DejaVu Sans", "Segoe UI", system-ui, sans-serif; }
-  #wrap { display: flex; gap: 14px; padding: 14px; max-width: 1320px; margin: 0 auto; align-items: flex-start; }
-  #left { flex: 0 0 auto; }
-  h1 { font-size: 26px; margin: 0 0 2px; letter-spacing: .5px; }
+  /* The map is the game: it takes ~62% of the width, the panel stays short. */
+  #wrap { display: flex; gap: 12px; padding: 12px; max-width: 1300px; margin: 0 auto; align-items: flex-start; }
+  #left { flex: 0 0 762px; }
+  h1 { font-size: 30px; margin: 0; letter-spacing: .5px; line-height: 1.1; }
   h1 .peak { color: #ffd75e; }
-  #subtitle { color: #9fb4cc; font-size: 14px; margin-bottom: 8px; }
-  #banner { min-height: 24px; font-weight: 700; color: #ffb454; font-size: 17px; }
-  #map { font-family: "DejaVu Sans Mono", Consolas, monospace; font-size: 21px; line-height: 1.12;
-    background: #101a2c; border: 2px solid #2b3f5f; border-radius: 8px; padding: 10px 12px; margin: 0;
-    white-space: pre; }
-  #map .p { color: #ffd75e; font-weight: 700; }
-  #map .foe { color: #ff6b6b; font-weight: 700; }
-  #map .beast { color: #ff3d81; font-weight: 700; }
-  #map .tree { color: #4caf7d; }
-  #map .ice { color: #7fd4ff; }
-  #map .deep { color: #8fa8c8; }
-  #map .gate { color: #ffb454; font-weight: 700; }
-  #map .item { color: #ffe082; font-weight: 700; }
-  #map .exit { color: #69f0ae; font-weight: 700; }
-  #map .shrine { color: #e1bee7; font-weight: 700; }
-  #map .dark { color: #22314a; }
-  #panel { flex: 1 1 auto; min-width: 330px; background: #101a2c; border: 2px solid #2b3f5f;
-    border-radius: 8px; padding: 12px 14px; font-size: 15px; line-height: 1.45; }
-  #panel h2 { font-size: 16px; margin: 10px 0 4px; color: #ffd75e; text-transform: uppercase; letter-spacing: 1px; }
-  #panel h2:first-child { margin-top: 0; }
-  .bar { display: inline-block; vertical-align: middle; width: 150px; height: 12px; background: #26344d;
-    border-radius: 6px; overflow: hidden; margin: 0 6px; }
+  #subtitle { color: #9fb4cc; font-size: 15px; margin: 2px 0 4px; }
+  #banner { min-height: 26px; font-weight: 800; color: #ffb454; font-size: 19px; letter-spacing: .4px; }
+  #map { font-family: "DejaVu Sans Mono", Consolas, monospace; font-size: 32px; line-height: 1.07;
+    font-weight: 700; background: #101a2c; border: 3px solid #2b3f5f; border-radius: 10px;
+    padding: 8px 10px; margin: 0; white-space: pre; letter-spacing: .5px; }
+  #map span { border-radius: 3px; }
+  /* Terrain reads by background first, glyph second. */
+  #map .floor { color: #5b7ba6; background: #16233a; }
+  #map .wall { color: #aebfd6; background: #33445e; }
+  #map .tree { color: #7ee2a8; background: #0f3324; }
+  #map .deep { color: #cfe2ff; background: #2c4a73; }
+  #map .ice { color: #e8fbff; background: #1b6f8e; }
+  #map .gate { color: #2a1602; background: #ffb454; }
+  #map .exit { color: #052e1b; background: #69f0ae; }
+  #map .shrine { color: #2b0a33; background: #e1bee7; }
+  #map .fire { color: #3a1502; background: #ff8a3d; }
+  #map .item { color: #ffe082; background: #4a3a10; }
+  #map .item-gear { color: #1c1402; background: #ffd75e; }
+  #map .p { color: #1c1402; background: #ffd75e; box-shadow: 0 0 0 2px #fff3c4 inset; }
+  #map .p-danger { background: #ff5252; color: #fff; box-shadow: 0 0 0 2px #ffd75e inset; }
+  #map .foe { color: #fff; background: #b71c1c; }
+  #map .foe-low { background: #6d1010; color: #ffcdd2; }
+  #map .beast { color: #fff; background: #ad1457; }
+  #map .danger { color: #fff; background: #d32f2f; }
+  #map .danger-shove { background: #ef6c00; }
+  #map .gust { color: #ffe0b2; background: #5d4037; }
+  #map .shelter { box-shadow: 0 0 0 2px #69f0ae inset; }
+  #map .quest-arrow { color: #69f0ae; background: #123528; }
+  #map .dark { color: #1d2a42; background: #0a101d; }
+  #map .lit-edge { opacity: .72; }
+  #map.theme-dark { border-color: #ffd75e; }
+  #map.theme-wind { border-color: #ffb454; }
+  #credits { color: #8fa6c2; font-size: 13.5px; margin-top: 7px; }
+  #panel { flex: 1 1 auto; min-width: 0; background: #101a2c; border: 2px solid #2b3f5f;
+    border-radius: 10px; padding: 12px 14px; font-size: 16px; line-height: 1.42; }
+  #panel h2 { font-size: 15px; margin: 11px 0 4px; color: #ffd75e; text-transform: uppercase; letter-spacing: 1.2px; }
+  #where { font-size: 19px; margin-top: 0; line-height: 1.3; }
+  #where .goal { color: #69f0ae; font-size: 16px; letter-spacing: .6px; }
+  .bar { display: inline-block; vertical-align: middle; width: 118px; height: 13px; background: #26344d;
+    border-radius: 6px; overflow: hidden; margin: 0 4px; }
   .bar i { display: block; height: 100%; background: #69f0ae; }
   .bar.stam i { background: #7fd4ff; }
-  .gear-on { color: #ffe082; font-weight: 700; }
-  .gear-off { color: #5f748f; }
-  #tactics { background: #16263f; border-left: 4px solid #ffb454; padding: 8px 10px; border-radius: 4px; }
-  #log { color: #c4d4e8; min-height: 110px; }
-  #log div:last-child { color: #ffffff; font-weight: 600; }
-  #minimap { font-family: "DejaVu Sans Mono", monospace; font-size: 17px; white-space: pre; line-height: 1.25; }
-  .keys { color: #9fb4cc; font-size: 13.5px; }
+  #quest { font-size: 15.5px; }
+  #quest i { color: #c4d4e8; }
+  .chip { display: inline-block; margin: 0 5px 6px 0; padding: 3px 9px; border-radius: 999px;
+    font-size: 15px; border: 1px solid #3d587e; }
+  .gear-on { color: #1c1402; background: #ffd75e; font-weight: 800; border-color: #ffd75e; }
+  .gear-off { color: #7d93b2; background: #16233a; }
+  .gear-next { font-size: 15px; color: #c4d4e8; }
+  #tactics { background: #2a1a12; border: 2px solid #ffb454; padding: 9px 11px; border-radius: 8px; font-size: 16px; }
+  #tactics .foe-name { color: #ff8a80; }
+  #tactics .pips { color: #ff5252; letter-spacing: 1px; }
+  #tactics .choice { color: #ffd75e; font-weight: 800; }
+  .warn { color: #ffb454; }
+  #minimap { font-family: "DejaVu Sans Mono", monospace; font-size: 20px; font-weight: 700;
+    white-space: pre; line-height: 1.3; }
+  #minimap .mm-here { color: #1c1402; background: #ffd75e; border-radius: 4px; }
+  #minimap .mm-seen { color: #e8eef7; }
+  #minimap .mm-unseen { color: #5f748f; }
+  #minimap .mm-link { color: #3d587e; }
+  #log { color: #c4d4e8; font-size: 15px; }
+  #log div:last-child { color: #ffffff; font-weight: 700; }
+  .keys { color: #9fb4cc; font-size: 13px; margin-top: 9px; line-height: 1.5; }
   kbd { background: #26344d; border-radius: 4px; padding: 0 5px; font-family: inherit; }
-  #overlay { position: fixed; inset: 0; display: none; align-items: center; justify-content: center;
-    background: rgba(5, 10, 20, .72); }
-  #overlay .card { background: #101a2c; border: 2px solid #ffd75e; border-radius: 12px;
-    padding: 28px 36px; max-width: 640px; text-align: center; }
-  #overlay h2 { margin: 0 0 10px; font-size: 30px; }
-  #overlay p { font-size: 17px; line-height: 1.5; }
+  #buttons { margin-top: 7px; }
   button { background: #26344d; color: #e8eef7; border: 1px solid #3d587e; border-radius: 6px;
-    padding: 6px 10px; font-size: 14px; cursor: pointer; margin: 2px; }
+    padding: 5px 9px; font-size: 13.5px; cursor: pointer; margin: 0 4px 4px 0; }
   button:hover { background: #31496b; }
-  #credits { color: #7d93b2; font-size: 13px; margin-top: 10px; }
+  #overlay { position: fixed; inset: 0; display: none; align-items: center; justify-content: center;
+    background: rgba(5, 10, 20, .58); }
+  #overlay .card { background: #101a2c; border: 3px solid #ffd75e; border-radius: 14px;
+    padding: 30px 40px; max-width: 680px; text-align: center; }
+  #overlay[data-phase="dead"] .card { border-color: #ff5252; }
+  #overlay h2 { margin: 0 0 12px; font-size: 36px; }
+  #overlay p { font-size: 19px; line-height: 1.5; }
 </style>
 </head>
 <body>
 <div id="wrap">
   <div id="left">
     <h1><span class="peak">▲</span> When the Mountain Calls</h1>
-    <div id="subtitle">An ASCII roguelike: nine seeded regions, one quest, gear that opens the way.</div>
+    <div id="subtitle">ASCII roguelike — 9 seeded regions · 1 quest · gear opens the way · red tiles = danger next turn</div>
     <div id="banner"></div>
     <pre id="map" aria-label="ASCII map of the mountain pass"></pre>
-    <div id="credits">Original ASCII art and code, drawn for this game. No external assets or libraries.</div>
+    <div id="credits">Original ASCII art and code, drawn for this game. No external assets or libraries. @ you · $ gear · &gt; onward · &lt; home</div>
+    <div id="buttons"></div>
   </div>
   <div id="panel">
     <h2 id="where"></h2>
     <div id="vitals"></div>
-    <h2>Quest</h2>
+    <h2>Quest &amp; true clue</h2>
     <div id="quest"></div>
     <h2>Gear — decisions live here</h2>
     <div id="gear"></div>
-    <h2>Tactics: the ordinary encounter</h2>
+    <h2>⚔ Tactics: ordinary encounter</h2>
     <div id="tactics"></div>
-    <h2>Pass map (3×3)</h2>
+    <h2>Pass map 3×3 — ★ quest · ⌂ home</h2>
     <div id="minimap"></div>
     <h2>Log</h2>
     <div id="log"></div>
     <div class="keys">
       Move <kbd>←↑↓→</kbd>/<kbd>WASD</kbd> + diagonals <kbd>QEZC</kbd> · bump = strike ·
-      <kbd>X</kbd> shove · <kbd>F</kbd> throw stone · <kbd>B</kbd> bell · <kbd>O</kbd> oil ·
-      <kbd>Enter</kbd> use shrine · <kbd>R</kbd> rest · <kbd>.</kbd> wait · <kbd>Shift+N</kbd> new seed
+      <kbd>X</kbd> shove · <kbd>F</kbd> stone · <kbd>B</kbd> bell · <kbd>O</kbd> oil ·
+      <kbd>Enter</kbd> shrine · <kbd>R</kbd> rest · <kbd>.</kbd> wait · <kbd>Shift+N</kbd> new seed
     </div>
-    <div id="buttons"></div>
   </div>
 </div>
 <div id="overlay"><div class="card">

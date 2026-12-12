@@ -16,8 +16,11 @@ turns against you. Death ends the run, and the run reports its outcome.
 
 ## The tactical choice in an ordinary encounter
 
-Every foe telegraphs its intent in the panel ("will LUNGE in a straight line —
-sidestep!"). Wolves lunge, goats butt you backwards, bandits steal supplies,
+Every foe telegraphs its intent **on the map**: a wolf's lunge lane is drawn
+red (your tile included), a goat's knockback tile is amber, Wind Gap gust
+lanes stream `»»` past green-ringed shelter, and quest chevrons point the way
+east — then home. The panel repeats it in words with foe HP pips. Wolves
+lunge, goats butt you backwards, bandits steal supplies,
 marmots snatch rations, wraiths are untouchable without lantern light. Your
 answers: bump to strike, **shove** a foe onto black ice, into deep snow or off a
 chasm, throw a stone to stun, ring the Storm Bell, slick oil behind you and
@@ -49,10 +52,11 @@ shrine, `R` rest at a campfire, `.` wait, `Shift+N` new seed.
   `game.js`, `render.js`, `shots.js`, `main.js`, one clear job each)
 - `main.ts` — hands the entry in: copies `game/` + `screenshots/` to `/output`
   and writes `dossier.json` with the vendored make.fun library
-- `screenshots/` — cover, ordinary encounter, changed return pass, run outcome
+- `screenshots/` — cover (lantern vs wraiths, wolf mid-lunge), Wind Gap
+  encounter, changed return pass, death with its outcome
 - `tests/run.mjs` — headless tests and a bot playthrough (`node tests/run.mjs`):
-  determinism, gear-before-gate on 60 seeds, all three quests, and full bot
-  runs (23 wins / 7 deaths / 0 stuck over 30 seeds)
+  determinism, gear-before-gate on 60 seeds, all three quests, telegraph
+  rendering, and full bot runs over 200 seeds (`BOT_SEEDS=n` to resize)
 
 Original ASCII art and code, drawn for this game. No external assets or libraries.
 MIT licensed.
