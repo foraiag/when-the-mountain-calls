@@ -39,6 +39,11 @@ function botStep(state) {
   // Decide the target tile.
   let target = null;
   const gearHere = r.items.find((i) => i.kind === 'gear' && !p.gear.has(i.gearId));
+  if (!state.objectiveDone && gearHere && dist(p, gearHere) <= 1) {
+    // Step straight onto adjacent gear; pathing can orbit it in wind.
+    const step = Object.entries(DIRS).find(([, [dx, dy]]) => p.x + dx === gearHere.x && p.y + dy === gearHere.y);
+    if (step) { move(state, step[0]); return; }
+  }
   if (!state.objectiveDone && gearHere) target = gearHere;
   else if (!state.objectiveDone && state.regionIndex === 8) {
     if (state.questType === 'beast') {

@@ -121,8 +121,11 @@ export function generatePass(rng, questType) {
       region.gate = { kind: 'rope', x: 24, bridgeY: exitY };
     }
 
-    // Supplies and gear.
+    // Supplies and gear. Reserve the fixed campfire/clue tiles first: gear
+    // spawning on the solid campfire could never be picked up (seed 151).
     const used = new Set(avoid);
+    if (i === 0 || i === 4) used.add(key(4, entryY - 2));
+    if (i === 0) used.add(key(4, entryY + 2));
     for (const [gearId, gear] of Object.entries(GEAR)) {
       if (gear.where === i + 1) {
         const spot = freeSpot(region, rng, used, 4, 20);
