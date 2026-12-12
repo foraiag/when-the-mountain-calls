@@ -1,0 +1,136 @@
+// Headless tests + bot playthrough. Run: node tests/run.mjs
+import assert from 'node:assert';
+import {
+  createGame, move, findPath, region, foeAt, dist, throwStone, ringBell,
+  interact, rest, DIRS,
+} from '../game/src/game.js';
+import { GEAR } from '../game/src/data.js';
+
+function dirToward(state, foe) {
+  for (const [name, [dx, dy]] of Object.entries(DIRS)) {
+    if (state.player.x + dx === foe.x && state.player.y + dy === foe.y) return name;
+  }
+  return null;
+}
+
+function botStep(state) {
+  const r = region(state);
+  const p = state.player;
+  // Fight or flee: strike adjacent foes, stone-stun when hurt.
+  const adjacent = r.foes.filter((f) => f.hp > 0 && dist(p, f) <= 1);
+  if (adjacent.length) {
+    if (p.hp <= 5 && p.stones > 0) { throwStone(state); return; }
+    if (adjacent.length >= 2 && p.gear.has('bell') && p.bellCooldown === 0) { ringBell(state); return; }
+    move(state, dirToward(state, adjacent[0]));
+    return;
+  }
+  // Rest when hurt and a fire is near.
+  if (p.hp <= 7 && p.rations > 0 && r.campfire && dist(p, r.campfire) <= 6) {
+    const path = findPath(state, r.campfire.x + 1, r.campfire.y);
+    if (path && path.length) { move(state, path[0]); return; }
+    rest(state);
+    return;
+  }
+  // Decide the target tile.
+  let target = null;
+  const gearHere = r.items.find((i) => i.kind === 'gear' && !p.gear.has(i.gearId));
+  if (!state.objectiveDone && gearHere) target = gearHere;
+  else if (!state.objectiveDone && state.regionIndex === 8) {
+    if (state.questType === 'beast') {
+      const beast = r.foes.find((f) => f.kind === 'beast' && f.hp > 0);
+      if (beast) {
+        if (p.gear.has('bell') && dist(p, beast) <= 2 && p.bellCooldown === 0) { ringBell(state); return; }
+        target = beast;
+      }
+    } else {
+      const shrine = state.regions[8].shrine;
+      if (dist(p, shrine) <= 1) { interact(state); return; }
+      target = { x: shrine.x - 1, y: shrine.y };
+    }
+  } else if (!state.objectiveDone) target = r.exit;
+  else target = r.entry;
+  if (!target) { move(state, 'w'); return; }
+  // Path to the target, or beside it when the target itself is solid/a foe.
+  let path = findPath(state, target.x, target.y);
+  if (!path || !path.length) {
+    for (const [dx, dy] of Object.values(DIRS)) {
+      path = findPath(state, target.x + dx, target.y + dy);
+      if (path && path.length) break;
+    }
+  }
+  if (path && path.length) { move(state, path[0]); return; }
+  // Blocked by a foe on the path: go fight it.
+  const blocker = r.foes.filter((f) => f.hp > 0).sort((a, b) => dist(p, a) - dist(p, b))[0];
+  if (blocker) {
+    const bp = findPath(state, blocker.x, blocker.y);
+    if (bp && bp.length) { move(state, bp[0]); return; }
+  }
+  move(state, state.objectiveDone ? 'w' : 'e');
+}
+
+function playBot(seed, maxTurns = 4000) {
+  const state = createGame(seed);
+  state.phase = 'play';
+  let steps = 0;
+  const seen = new Map();
+  while (state.phase === 'play' && steps < maxTurns) {
+    const here = `${state.regionIndex}:${state.player.x},${state.player.y}:${state.objectiveDone}`;
+    seen.set(here, (seen.get(here) || 0) + 1);
+    if (seen.get(here) > 14) {
+      // Anti-loop nudge: sidestep like a human who noticed the ice.
+      move(state, ['n', 's', 'e', 'w'][steps % 4]);
+      seen.clear();
+    } else {
+      botStep(state);
+    }
+    steps += 1;
+  }
+  return { state, steps };
+}
+
+// Determinism: same seed, same quest and pass.
+{
+  const a = createGame('42');
+  const b = createGame('42');
+  assert.equal(a.questType, b.questType);
+  assert.equal(JSON.stringify(a.regions[4].tiles), JSON.stringify(b.regions[4].tiles));
+  console.log(`determinism ok (seed 42 quest: ${a.questType})`);
+}
+
+// Every seed: nine regions, gear before its gate, clue names the quest.
+{
+  const quests = new Set();
+  for (let seed = 1; seed <= 60; seed += 1) {
+    const s = createGame(String(seed));
+    quests.add(s.questType);
+    assert.equal(s.regions.length, 9);
+    assert.ok(s.clue.includes('Summit Shrine'));
+    for (const [id, gear] of Object.entries(GEAR)) {
+      const placed = s.regions[gear.where - 1].items.some((i) => i.gearId === id);
+      assert.ok(placed, `${id} placed in region ${gear.where} (seed ${seed})`);
+    }
+  }
+  assert.equal(quests.size, 3, 'all three quest types appear');
+  console.log('60 seeds: 9 regions, gear placement, all 3 quests ok');
+}
+
+// Bot playthroughs across seeds and quest types.
+{
+  let wins = 0;
+  let deaths = 0;
+  let stuck = 0;
+  const byQuest = {};
+  for (let seed = 1; seed <= 30; seed += 1) {
+    const { state, steps } = playBot(String(seed));
+    byQuest[state.questType] = byQuest[state.questType] || { w: 0, d: 0, s: 0 };
+    if (state.phase === 'won') { wins += 1; byQuest[state.questType].w += 1; }
+    else if (state.phase === 'dead') { deaths += 1; byQuest[state.questType].d += 1; }
+    else { stuck += 1; byQuest[state.questType].s += 1; }
+    console.log(`seed ${seed} ${state.questType}: ${state.phase} in ${steps} steps, hp ${state.player.hp}, gear ${[...state.player.gear].join(',')}`);
+  }
+  console.log(`bot: ${wins} wins, ${deaths} deaths, ${stuck} stuck`, byQuest);
+  assert.ok(wins >= 10, `bot should win a good share, won ${wins}/30`);
+  assert.equal(stuck, 0, 'bot must never get permanently stuck');
+}
+
+console.log('ALL TESTS PASSED');
